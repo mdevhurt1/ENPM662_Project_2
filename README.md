@@ -1,28 +1,37 @@
 # ENPM 662 Project 2
+## Overview
+A 7-DOF robot arm that throws boxing combos in Gazebo, built for ENPM 662 (Introduction to Robot Modeling) at the University of Maryland, Fall 2024.
+
+- The arm (shoulder roll/pitch, arm roll, elbow, wrist roll/pitch/yaw) was modeled in SolidWorks, exported to URDF, and driven through a ros2_control joint-group velocity controller.
+- `boxing.py` builds the end-effector Jacobian symbolically from Denavit-Hartenberg parameters with SymPy. It defines each punch (jab, hook, uppercut) as a sinusoidal Cartesian path, differentiates it to get the end-effector velocity, and maps that to joint velocities with the Jacobian pseudoinverse.
+- Joint velocities are clipped to 4π rad/s, and a simple heuristic on the Jacobian entries nudges joints by 1° away from ill-conditioned poses.
+- Punches can be chained into combos from the keyboard, plotted (the commanded end-effector path against the path the joint solution produces, plus joint angles and velocities), and then executed in simulation.
+- `teleop.py` provides direct keyboard teleoperation, and `forward_kinematics.py` / `inverse_kinematics.py` print the symbolic transform and Jacobian.
+
 ## Prerequisites
 This package requires a few prerequisites to be run.
 
 1. Ubuntu 20.04
 2. ROS2 Galactic
 
-There is a Dockerfile included in the git repository that can be run on machines with an Nvidia gpu. If running locally, this file can be referenced for necessary enviornment installations.
+There is a Dockerfile included in the git repository that can be run on machines with an Nvidia gpu. If running locally, this file can be referenced for necessary environment installations.
 
-In the interest of convienence, here are some commonly needed packages, although the Dockerfile may contain additional requirements. 
+In the interest of convenience, here are some commonly needed packages, although the Dockerfile may contain additional requirements. 
 
-pip install:    
-- pip install pynput
+pip install:
+- pynput
 - pandas
 - sympy
 - numpy
 - matplotlib 
 
-This list is not comprehensive, if you encounter errors, please refer to the Dockerfile.
+This list is not comprehensive. If you encounter errors, please refer to the Dockerfile.
 
 ## Build
 ### Docker in VS Code
 > [!Note]
 > The Docker file is built for a machine with Nvidia graphics and running the VSCode Dev Containers add-in.
-> If you had issues building or running the docker container, you may need to run this package locally.
+> If you have issues building or running the docker container, you may need to run this package locally.
 
 1. Clone the package to your machine
 
@@ -43,7 +52,7 @@ If you are running this package locally, some additional libraries may need to b
 
 1. Clone the package to your machine
 
-2. navigate in a terminal to the package directory, ls should return README.md robot_arm
+2. Navigate in a terminal to the package directory, ls should return README.md robot_arm
 
 3. `colcon build`
 
@@ -72,7 +81,7 @@ You are now ready to follow the steps in project deliverables.
 
 ## Source Program Briefs
 ### boxing.py
-This is the control node. It allows users to plan a successio of punches, plot them, and execute them in gazebo. Read the comments to learn more about it.
+This is the control node. It allows users to plan a succession of punches, plot them, and execute them in gazebo. Read the comments to learn more about it.
 
 ### teleop.py
 This file provides teleop control for the robot through wasd inputs in the terminal. Pressing q resets the velocity to 0.0, esc quits the program.
@@ -86,7 +95,7 @@ There is one world included in this package
     `ros2 launch robot_arm empty_world.launch.py`
 
 ### Run controls
-There are two controllers available in this package.
+There are two control nodes available in this package.
 
 1. Teleop Control
     
@@ -100,6 +109,6 @@ There are two controllers available in this package.
 
 There are two additional scripts in this repository.
 
-forwad_kinematics.py - prints the transformation matrix from base frame to end effector to the terminal
+forward_kinematics.py - prints the transformation matrix from base frame to end effector to the terminal
 
 inverse_kinematics.py - prints the jacobian matrix to the terminal
